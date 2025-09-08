@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>3D Model Test</title>
+  <title>Dragon Test - 3D Model</title>
   <style>
     body { margin: 0; background: #111; }
     canvas { display: block; }
@@ -14,33 +14,49 @@
     import * as THREE from "https://esm.sh/three@0.150.1";
     import { GLTFLoader } from "https://esm.sh/three@0.150.1/examples/jsm/loaders/GLTFLoader.js";
 
+    // Scene setup
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
-    camera.position.z = 5;
+    camera.position.z = 8; // pull back so we see the whole model
 
     const renderer = new THREE.WebGLRenderer({antialias:true});
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    // Lights
-    const light = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
-    scene.add(light);
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
+    hemiLight.position.set(0, 20, 0);
+    scene.add(hemiLight);
 
-    // Load your Dragon model
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    dirLight.position.set(5, 10, 7.5);
+    scene.add(dirLight);
+
+    // GLTF Loader
     const loader = new GLTFLoader();
     loader.load("https://jayr898800.github.io/3dglbmodels/models/Dragon%20Evolved.glb", (gltf) => {
       const model = gltf.scene;
-      model.scale.set(1.5, 1.5, 1.5);
+
+      // Adjust model for better view
+      model.scale.set(0.8, 0.8, 0.8);   // shrink
+      model.position.set(0, -1, 0);     // move slightly down
       scene.add(model);
 
+      // Animation loop
       function animate() {
         requestAnimationFrame(animate);
-        model.rotation.y += 0.01; // rotate slowly
+        model.rotation.y += 0.01; // slow spin
         renderer.render(scene, camera);
       }
       animate();
     });
+
+    // Handle resizing
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
   </script>
 </body>
 </html>
- 
